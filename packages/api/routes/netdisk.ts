@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, desc, eq, like, or } from "drizzle-orm";
+import { and, desc, eq, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { bookmarkLinks, bookmarkNetdisk, bookmarks } from "@karakeep/db/schema";
@@ -72,10 +72,10 @@ const app = new Hono()
       conditions.push(eq(bookmarkNetdisk.linkStatus, query.linkStatus));
     }
     if (query.q) {
-      const keyword = `%${query.q.replaceAll("%", "").replaceAll("_", "")}%`;
+      // 用 INSTR 做精确子串匹配，避免 LIKE 把下划线/百分号当通配符
       const keywordCondition = or(
-        like(bookmarkNetdisk.openlistPath, keyword),
-        like(bookmarks.title, keyword),
+        sql`INSTR(${bookmarkNetdisk.openlistPath}, ${query.q}) > 0`,
+        sql`INSTR(${bookmarks.title}, ${query.q}) > 0`,
       );
       if (keywordCondition) {
         conditions.push(keywordCondition);
