@@ -40,6 +40,7 @@
   },
   "main": "index.ts",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./openlist": "./openlist.ts"
   }
 }

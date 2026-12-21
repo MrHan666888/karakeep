@@ -206,10 +206,12 @@ def file_type_tag(name: str) -> str | None:
 
 
 def build_tags(full_path: str, storage_type: str, is_folder: bool, name: str) -> list[str]:
-    """生成同步标签：网盘类型 + 路径分段（最多 2 个）+ 文件类型。"""
+    """生成同步标签：网盘类型 + 目录分段（最多 2 个）+ 文件类型。"""
     tags = [f"网盘:{STORAGE_LABELS.get(storage_type, '其他网盘')}"]
     segments = [seg for seg in full_path.strip("/").split("/") if seg]
-    for segment in segments[1:3]:
+    # 去掉首段挂载名；文件再去掉末段文件名，只把中间目录作为标签（避免文件名本身变成标签）
+    dir_segments = segments[1:] if is_folder else segments[1:-1]
+    for segment in dir_segments[:2]:
         if 1 <= len(segment) <= 24:
             tags.append(segment)
     if not is_folder:

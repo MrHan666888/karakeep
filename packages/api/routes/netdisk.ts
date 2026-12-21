@@ -3,9 +3,11 @@ import { and, desc, eq, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 
 import { bookmarkLinks, bookmarkNetdisk, bookmarks } from "@karakeep/db/schema";
+import { resolveOpenListRawUrl } from "@karakeep/shared-server/openlist";
 import { BookmarkTypes } from "@karakeep/shared/types/bookmarks";
 import {
   NETDISK_STORAGE_LABELS,
+  zNetdiskFileQuerySchema,
   zNetdiskListQuerySchema,
   zNetdiskUpdateRequestSchema,
   zNetdiskUpsertRequestSchema,
@@ -98,6 +100,35 @@ const app = new Hono()
       .limit(query.limit)
       .offset(query.offset);
     return c.json({ items }, 200);
+  })
+
+  // GET /v1/netdisk/file?id=...：解析网盘资源的带签名直链并 302 跳转
+  .get("/file", zValidator("query", zNetdiskFileQuerySchema), async (c) => {
+    const { id } = c.req.valid("query");
+    const userId = c.var.ctx.user.id;
+    const meta = await c.var.ctx.db.query.bookmarkNetdisk.findFirst({
+      where: and(
+        eq(bookmarkNetdisk.bookmarkId, id),
+        eq(bookmarkNetdisk.userId, userId),
+      ),
+    });
+    if (!meta) {
+      return c.json({ error: "Netdisk resource not found" }, 404);
+    }
+    if (meta.isFolder) {
+      const link = await c.var.ctx.db.query.bookmarkLinks.findFirst({
+        where: eq(bookmarkLinks.id, id),
+      });
+      if (!link?.url) {
+        return c.json({ error: "Folder has no link" }, 404);
+      }
+      return c.redirect(link.url, 302);
+    }
+    const rawUrl = await resolveOpenListRawUrl(meta.openlistPath);
+    if (!rawUrl) {
+      return c.json({ error: "Failed to resolve download url" }, 502);
+    }
+    return c.redirect(rawUrl, 302);
   })
 
   // POST /v1/netdisk/upsert：OpenList 同步/手动录入的幂等写入入口

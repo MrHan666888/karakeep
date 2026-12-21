@@ -13,6 +13,7 @@ import { TFunction } from "i18next";
 import {
   Archive,
   ClipboardList,
+  FolderOpen,
   Highlighter,
   Home,
   Search,
@@ -60,6 +61,11 @@ export default async function Dashboard({
 
   const items = (t: TFunction) =>
     [
+      {
+        name: "资源站",
+        icon: <FolderOpen size={18} />,
+        path: "/dashboard/resources",
+      },
       {
         name: t("common.home"),
         icon: <Home size={18} />,

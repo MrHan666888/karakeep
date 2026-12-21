@@ -83,6 +83,11 @@ export const zNetdiskUpdateRequestSchema = z.object({
 });
 export type ZNetdiskUpdateRequest = z.infer<typeof zNetdiskUpdateRequestSchema>;
 
+// GET /v1/netdisk/file：按书签 id 解析文件直链的查询参数
+export const zNetdiskFileQuerySchema = z.object({
+  id: z.string().min(1),
+});
+
 // GET /v1/netdisk：按网盘类型/链接状态/关键词查询台账
 export const zNetdiskListQuerySchema = z.object({
   storageType: zNetdiskStorageTypeSchema.optional(),
