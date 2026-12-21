@@ -73,3 +73,7 @@ auth_failures.log
 .codex
 .claude/worktrees
 jean.json
+
+# python (openlist-sync script)
+__pycache__/
+*.pyc

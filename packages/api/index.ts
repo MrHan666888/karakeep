@@ -19,6 +19,7 @@ import health from "./routes/health";
 import highlights from "./routes/highlights";
 import lists from "./routes/lists";
 import metrics, { registerMetrics } from "./routes/metrics";
+import netdisk from "./routes/netdisk";
 import problemReports from "./routes/problemReports";
 import publicRoute from "./routes/public";
 import rss from "./routes/rss";
@@ -35,6 +36,7 @@ const v1 = new Hono<{
 }>()
   .route("/highlights", highlights)
   .route("/bookmarks", bookmarks)
+  .route("/netdisk", netdisk)
   .route("/lists", lists)
   .route("/tags", tags)
   .route("/users", users)

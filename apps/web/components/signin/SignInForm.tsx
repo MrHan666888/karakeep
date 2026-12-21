@@ -34,7 +34,9 @@ export default async function SignInForm({
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-xl font-semibold">Welcome back</CardTitle>
-          <CardDescription>Sign in to your Karakeep account</CardDescription>
+          <CardDescription>
+            Sign in to your JynTau-资源屋 account
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {serverConfig.demoMode && (

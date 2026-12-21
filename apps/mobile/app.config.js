@@ -4,11 +4,11 @@ export default {
   expo: {
     ...(IS_DEV
       ? {
-          name: "Karakeep (Dev)",
+          name: "JynTau-资源屋 (Dev)",
           scheme: "karakeep-dev",
         }
       : {
-          name: "Karakeep",
+          name: "JynTau-资源屋",
           scheme: "karakeep",
         }),
     slug: "hoarder",

@@ -350,6 +350,43 @@ export const bookmarkLinks = sqliteTable(
   (bl) => [index("bookmarkLinks_url_idx").on(bl.url)],
 );
 
+// 网盘资源扩展信息（JynTau-资源屋二开）：与书签一对一关联，记录 OpenList 同步与台账字段
+export const bookmarkNetdisk = sqliteTable(
+  "bookmarkNetdisk",
+  {
+    bookmarkId: text("bookmarkId")
+      .notNull()
+      .primaryKey()
+      .references(() => bookmarks.id, { onDelete: "cascade" }),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // OpenList 内的完整路径，作为同步幂等键（同一用户下唯一）
+    openlistPath: text("openlistPath").notNull(),
+    storageType: text("storageType").notNull().default("other"),
+    isFolder: integer("isFolder", { mode: "boolean" }).notNull().default(false),
+    fileSize: integer("fileSize"),
+    mimeType: text("mimeType"),
+    modifiedAt: integer("modifiedAt", { mode: "timestamp" }),
+    reason: text("reason"),
+    linkStatus: text("linkStatus", {
+      enum: ["available", "broken", "replaced"],
+    })
+      .notNull()
+      .default("available"),
+    lastCheckedAt: integer("lastCheckedAt", { mode: "timestamp" }),
+    createdAt: createdAtField(),
+    updatedAt: integer("updatedAt", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date())
+      .$onUpdate(() => new Date()),
+  },
+  (nd) => [
+    unique().on(nd.userId, nd.openlistPath),
+    index("bookmarkNetdisk_user_storage_idx").on(nd.userId, nd.storageType),
+  ],
+);
+
 export const enum AssetTypes {
   LINK_BANNER_IMAGE = "linkBannerImage",
   LINK_SCREENSHOT = "linkScreenshot",
@@ -1142,6 +1179,7 @@ export const importStagingBookmarks = sqliteTable(
 export const userRelations = relations(users, ({ many, one }) => ({
   tags: many(bookmarkTags),
   bookmarks: many(bookmarks),
+  netdiskBookmarks: many(bookmarkNetdisk),
   webhooks: many(webhooksTable),
   rules: many(ruleEngineRulesTable),
   chatSessions: many(chatSessions),
@@ -1163,6 +1201,10 @@ export const bookmarkRelations = relations(bookmarks, ({ many, one }) => ({
     fields: [bookmarks.id],
     references: [bookmarkLinks.id],
   }),
+  netdisk: one(bookmarkNetdisk, {
+    fields: [bookmarks.id],
+    references: [bookmarkNetdisk.bookmarkId],
+  }),
   text: one(bookmarkTexts, {
     fields: [bookmarks.id],
     references: [bookmarkTexts.id],
@@ -1177,6 +1219,20 @@ export const bookmarkRelations = relations(bookmarks, ({ many, one }) => ({
   rssFeeds: many(rssFeedImportsTable),
   importSessionBookmarks: many(importSessionBookmarks),
 }));
+
+export const bookmarkNetdiskRelations = relations(
+  bookmarkNetdisk,
+  ({ one }) => ({
+    bookmark: one(bookmarks, {
+      fields: [bookmarkNetdisk.bookmarkId],
+      references: [bookmarks.id],
+    }),
+    user: one(users, {
+      fields: [bookmarkNetdisk.userId],
+      references: [users.id],
+    }),
+  }),
+);
 
 export const assetRelations = relations(assets, ({ one }) => ({
   bookmark: one(bookmarks, {

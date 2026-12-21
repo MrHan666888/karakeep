@@ -101,7 +101,7 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
           Create your account
         </CardTitle>
         <CardDescription>
-          Join Karakeep to start organizing your bookmarks
+          Join JynTau-资源屋 to start organizing your resources
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

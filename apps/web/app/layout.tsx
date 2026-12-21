@@ -21,10 +21,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Karakeep",
-  applicationName: "Karakeep",
+  title: "JynTau-资源屋",
+  applicationName: "JynTau-资源屋",
   description:
-    "The Bookmark Everything app. Hoard links, notes, and images and they will get automatically tagged with AI.",
+    "个人资源总站：网盘资源、书签、笔记与文件统一收纳，AI 自动整理打标。",
   icons: {
     // No media queries: crawlers (e.g. Google's favicon fetcher) skip icons
     // that are conditional on one. favicon.svg adapts to dark mode itself.
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Karakeep",
+    title: "JynTau-资源屋",
   },
   formatDetection: {
     telephone: false,

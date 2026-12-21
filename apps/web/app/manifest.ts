@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Karakeep",
-    short_name: "Karakeep",
+    name: "JynTau-资源屋",
+    short_name: "资源屋",
     description:
-      "The Bookmark Everything app. Hoard links, notes, and images and they will get automatically tagged with AI.",
+      "个人资源总站：网盘资源、书签、笔记与文件统一收纳，AI 自动整理打标。",
     background_color: "#ffffff",
     theme_color: "#ffffff",
     start_url: "/",
@@ -47,14 +47,14 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "3840x2307",
         type: "image/png",
         form_factor: "wide",
-        label: "Karakeep desktop bookmark library",
+        label: "JynTau-资源屋 桌面资源库",
       },
       {
         src: "/screenshots/mobile.png",
         sizes: "692x1498",
         type: "image/png",
         form_factor: "narrow",
-        label: "Karakeep mobile bookmark library",
+        label: "JynTau-资源屋 移动端资源库",
       },
     ],
   };
